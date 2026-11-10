@@ -12,6 +12,7 @@ namespace MyAcademy_IdentityEmail.Context
             optionsBuilder.UseSqlServer("Server=DESKTOP-R5ABFFE\\SQLEXPRESS;Database=IdentityEmailDbNight;integrated security=true;trust server certificate=true");
         }
 
+
         public DbSet<Category> Categories { get; set; }
         public DbSet<Message> Messages { get; set; }
     }
