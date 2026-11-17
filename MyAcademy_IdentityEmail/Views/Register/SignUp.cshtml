@@ -1,4 +1,5 @@
 ﻿@model UserRegisterViewModel
+
 @{
     Layout = null;
 }
@@ -6,27 +7,52 @@
 <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
 
 <div class="container">
-    <br /> <br />
- <form method="post">
-     <label>adınız</label>
-     <input type="text" asp-for="Name" class="form-control"/>
-     <br />
-       <label>adınız</label>
-     <input type="text" asp-for="Surname" class="form-control"/>
-     <br />
-       <label>adınız</label>
-     <input type="text" asp-for="UserName" class="form-control"/>
-     <br />
-        <label>adınız</label>
-        <input type="text" asp-for="Email" class="form-control" />
-        <br />
-        <label>adınız</label>
-        <input type="text" asp-for="Password" class="form-control" />
-        <br />
-        <label>adınız</label>
-        <input type="text" asp-for="ConfirmPassword" class="form-control" />
-        <br />
-       
-        <button class="btn btn-info">Kayıt Ol</button>
- </form>
+    <br />
+    <br />
+
+    <form method="post">
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Adınız</label>
+            <input type="text" asp-for="Name" class="form-control" placeholder="Adınız" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Surname" class="form-label">Soyadınız</label>
+            <input type="text" asp-for="Surname" class="form-control" placeholder="Soyadınız" />
+            <span asp-validation-for="Surname" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="UserName" class="form-label">Kullanıcı Adınız</label>
+            <input type="text" asp-for="UserName" class="form-control" placeholder="Kullanıcı adınız" />
+            <span asp-validation-for="UserName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">E-posta Adresiniz</label>
+            <input type="email" asp-for="Email" class="form-control" placeholder="E-posta adresiniz" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">Şifreniz</label>
+            <input type="password" asp-for="Password" class="form-control" placeholder="Şifre" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrarı</label>
+            <input type="password" asp-for="ConfirmPassword" class="form-control" placeholder="Şifre tekrar " />
+            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+        </div>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <button type="submit" class="btn btn-info">
+            Kayıt Ol
+        </button>
+
+    </form>
 </div>
