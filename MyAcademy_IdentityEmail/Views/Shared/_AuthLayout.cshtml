@@ -1,0 +1,46 @@
+﻿@* Giriş, kayıt, doğrulama ve şifre sıfırlama sayfalarının ortak layout'u.
+   Sayfada sadece  Layout = "_AuthLayout";  yazman yeterli. *@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Postane</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link href="~/css/theme.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <main class="auth-page">
+        <div class="auth-card">
+
+            <!-- Logo: sidebar'daki ile aynı -->
+            <div class="auth-brand">
+                <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+                    <rect width="32" height="32" rx="8" fill="#4D7A5B" />
+                    <rect x="7.5" y="10" width="17" height="12.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+                    <path d="M8.5 11.5 L16 17 L23.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="24.5" cy="9.5" r="3.5" fill="#F0C9AE" stroke="#4D7A5B" stroke-width="1.5" />
+                </svg>
+                <div class="auth-brand-name">
+                    Postane
+                    <span class="auth-brand-tagline">Kurumsal E-posta</span>
+                </div>
+            </div>
+
+            @RenderBody()
+
+        </div>
+    </main>
+
+    <!-- İstemci tarafı doğrulama (ViewModel'deki [Required], [RegularExpression] tarayıcıda da çalışsın) -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

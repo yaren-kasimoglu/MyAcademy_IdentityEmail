@@ -1,0 +1,65 @@
+﻿@model ConfirmEmailViewModel
+@{
+    ViewData["Title"] = "E-posta Doğrulama";
+    Layout = "_AuthLayout";
+}
+
+<div class="auth-icon"><i class="bi bi-envelope-check"></i></div>
+<h1 class="auth-title">E-postanı doğrula</h1>
+<p class="auth-subtitle">
+    <b>@Model.Email</b> adresine 6 haneli bir doğrulama kodu gönderdik.
+    Kodu aşağıya gir.
+</p>
+
+<form asp-action="ConfirmEmail" method="post" novalidate>
+    <!-- E-postayı formla birlikte gizlice geri gönderir: POST hangi kullanıcıyı doğrulayacağını bilsin -->
+    <input type="hidden" asp-for="Email" />
+
+    <label asp-for="Code" class="auth-label">Doğrulama kodu</label>
+    <input asp-for="Code" class="auth-input code-input" maxlength="6"
+           inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" autofocus />
+    <span asp-validation-for="Code" class="field-error"></span>
+
+    <!-- "Kod yanlış", "süre doldu" gibi sunucu hataları burada görünür -->
+    <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+    <button type="submit" class="btn-sage">
+        <i class="bi bi-shield-check"></i> Doğrula
+    </button>
+</form>
+
+<div class="auth-meta">
+    <i class="bi bi-clock"></i>
+    <span>Kodun geçerlilik süresi: <span class="timer" id="timer">03:00</span></span>
+</div>
+
+<div class="auth-footer">
+    Kod gelmedi mi? Spam klasörünü kontrol et.
+    @* "Tekrar gönder" bağlantısını bir sonraki adımda buraya ekleyeceğiz *@
+</div>
+
+@section Scripts {
+    <script>
+        // Sadece görsel geri sayım. Asıl süre kontrolü sunucuda (ValidCodeExpiresAt) yapılıyor.
+        let remaining = 180;
+        const timer = document.getElementById("timer");
+
+        const tick = setInterval(function () {
+            remaining--;
+            const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+            const s = String(remaining % 60).padStart(2, "0");
+            timer.textContent = m + ":" + s;
+
+            if (remaining <= 0) {
+                clearInterval(tick);
+                timer.textContent = "süre doldu";
+                timer.classList.add("expired");
+            }
+        }, 1000);
+
+        // Kod kutusuna sadece rakam yazılabilsin
+        document.getElementById("Code").addEventListener("input", function () {
+            this.value = this.value.replace(/\D/g, "");
+        });
+    </script>
+}

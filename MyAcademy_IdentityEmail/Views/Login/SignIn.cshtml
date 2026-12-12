@@ -1,20 +1,43 @@
 ﻿@model UserLoginViewModel
-
 @{
-    Layout = null;
+    ViewData["Title"] = "Giriş Yap";
+    Layout = "_AuthLayout";
 }
 
-<link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" />
+<div class="auth-icon"><i class="bi bi-box-arrow-in-right"></i></div>
+<h1 class="auth-title">Tekrar hoş geldin</h1>
+<p class="auth-subtitle">Gelen kutuna ulaşmak için giriş yap.</p>
 
-<form method="post">
-    <div class="container">
-        <br /><br />
-        <label>Kullanıcı Adı</label>
-        <input type="text" asp-for="UserName" class="form-control" />
-        <br />
-        <label>Şifre</label>
-        <input type="password" asp-for="Password" class="form-control" />
-        <br />
-        <button class="btn btn-info">Giriş Yap</button>
+@* ConfirmEmail'den gelen tek seferlik başarı mesajı (TempData) *@
+@if (TempData["Success"] != null)
+{
+    <div class="auth-success"><i class="bi bi-check-circle"></i> @TempData["Success"]</div>
+}
+
+<form asp-action="SignIn" method="post">
+
+    <div class="auth-field">
+        <label asp-for="UserName" class="auth-label">Kullanıcı adı</label>
+        <input asp-for="UserName" class="auth-input" placeholder="kullaniciadi" autocomplete="username" autofocus />
+        <span asp-validation-for="UserName" class="field-error"></span>
     </div>
+
+    <div class="auth-field">
+        <label asp-for="Password" class="auth-label">Şifre</label>
+        <input asp-for="Password" type="password" class="auth-input" placeholder="••••••••" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+
+    @* "Beni hatırla" kutusu ve "Şifremi unuttum" linki ileriki adımlarda buraya gelecek *@
+
+    <!-- "Kullanıcı adı veya şifre hatalı", "hesap kilitlendi" gibi hatalar burada görünür -->
+    <div asp-validation-summary="ModelOnly" class="auth-alert"></div>
+
+    <button type="submit" class="btn-sage">
+        <i class="bi bi-box-arrow-in-right"></i> Giriş Yap
+    </button>
 </form>
+
+<div class="auth-footer">
+    Hesabın yok mu? <a asp-controller="Register" asp-action="SignUp">Kayıt ol</a>
+</div>

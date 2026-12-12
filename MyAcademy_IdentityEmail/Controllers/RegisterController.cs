@@ -26,8 +26,7 @@ namespace MyAcademy_IdentityEmail.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SignUp(UserRegisterViewModel userRegisterViewModel)
         {
-            Random random = new Random();
-            int validationCode = random.Next(100000, 1000000);
+            int validationCode = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000); //tahmin edilemeyen kod üretmek içinr andomdan çevrildi
 
             AppUser appUser = new AppUser()
             {
@@ -35,7 +34,8 @@ namespace MyAcademy_IdentityEmail.Controllers
                 Surname = userRegisterViewModel.Surname,
                 Email = userRegisterViewModel.Email,
                 UserName = userRegisterViewModel.UserName,
-                ValidCode = validationCode
+                ValidCode = validationCode,
+                ValidCodeExpiresAt = DateTime.UtcNow.AddMinutes(3)
             };
 
             var result = await _userManager.CreateAsync(appUser, userRegisterViewModel.Password);
@@ -49,7 +49,7 @@ namespace MyAcademy_IdentityEmail.Controllers
                     "Doğrulama Kodunuz: " + validationCode
                 );
 
-                return RedirectToAction("SignIn", "Login");
+                return RedirectToAction("ConfirmEmail", new { email = userRegisterViewModel.Email });
             }
 
             foreach (var error in result.Errors)
@@ -58,6 +58,51 @@ namespace MyAcademy_IdentityEmail.Controllers
             }
 
             return View(userRegisterViewModel);
+        }
+
+        [HttpGet]
+        public IActionResult ConfirmEmail(string email)
+        {
+            if (string.IsNullOrEmpty(email))
+                return RedirectToAction("SignUp");
+
+            return View(new ConfirmEmailViewModel { Email = email });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConfirmEmail(ConfirmEmailViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var user = await _userManager.FindByEmailAsync(model.Email);
+
+            if (user == null || user.ValidCode == null)
+            {
+                ModelState.AddModelError("", "Doğrulama kodu geçersiz.");
+                return View(model);
+            }
+
+            if (user.ValidCodeExpiresAt < DateTime.UtcNow)
+            {
+                ModelState.AddModelError("", "Kodun süresi doldu. Lütfen yeni kod isteyin.");
+                return View(model);
+            }
+
+            if (user.ValidCode.ToString() != model.Code)
+            {
+                ModelState.AddModelError("", "Doğrulama kodu hatalı.");
+                return View(model);
+            }
+
+            user.EmailConfirmed = true;
+            user.ValidCode = null;
+            user.ValidCodeExpiresAt = null;
+            await _userManager.UpdateAsync(user);
+
+            TempData["Success"] = "E-postanız doğrulandı, giriş yapabilirsiniz.";
+            return RedirectToAction("SignIn", "Login");
         }
     }
 }

@@ -1,0 +1,282 @@
+﻿/* =========================================================
+   POSTANE TEMA DOSYASI  (wwwroot/css/theme.css)
+   Renkler mesaj layout'undaki değişkenlerle birebir aynı.
+   Giriş / kayıt / doğrulama / şifre sıfırlama sayfaları bunu kullanır.
+   ========================================================= */
+:root {
+    --app-bg: #F6F4EF;
+    --surface: #FFFFFF;
+    --surface-soft: #FBFAF7;
+    --sidebar-bg: #EFEBE3;
+    --border: #E3DED3;
+    --border-soft: #EEEAE2;
+    --text: #2A2925;
+    --text-2: #4F4C45;
+    --text-muted: #8A857B;
+    --sage: #9DBBA4;
+    --sage-strong: #4D7A5B;
+    --sage-hover: #436C50;
+    --sage-soft: #E1ECE3;
+    --sage-tint: #F1F6F2;
+    --peach: #F0C9AE;
+    --peach-strong: #B2643A;
+    --peach-soft: #FBEADF;
+    --danger-bg: #F5DCD6;
+    --danger-text: #9E4638;
+    --radius: 8px;
+    --radius-sm: 6px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--app-bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--sage-strong);
+    text-decoration: none;
+}
+
+    a:hover {
+        color: var(--sage-hover);
+        text-decoration: underline;
+    }
+
+/* ---------- Sayfa düzeni: ortada tek kart ---------- */
+.auth-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    /* arka planda hafif adaçayı / şeftali ışığı */
+    background: radial-gradient(circle at 15% 20%, var(--sage-tint) 0, transparent 40%), radial-gradient(circle at 85% 80%, var(--peach-soft) 0, transparent 40%), var(--app-bg);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(42, 41, 37, .06);
+    padding: 36px 32px 28px;
+}
+
+/* ---------- Logo ---------- */
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+}
+
+.auth-brand-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.auth-brand-tagline {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+/* ---------- Başlık ---------- */
+.auth-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--sage-soft);
+    color: var(--sage-strong);
+    font-size: 22px;
+    margin-bottom: 16px;
+}
+
+.auth-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 6px;
+}
+
+.auth-subtitle {
+    color: var(--text-muted);
+    margin: 0 0 24px;
+    line-height: 1.5;
+}
+
+    .auth-subtitle b {
+        color: var(--text-2);
+        font-weight: 600;
+    }
+
+/* ---------- Form ---------- */
+.auth-label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-2);
+    margin-bottom: 6px;
+}
+
+.auth-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-soft);
+    color: var(--text);
+    font: inherit;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+
+    .auth-input:focus {
+        outline: none;
+        background: var(--surface);
+        border-color: var(--sage);
+        box-shadow: 0 0 0 3px rgba(77, 122, 91, .15);
+    }
+
+    .auth-input.input-validation-error {
+        border-color: var(--danger-text);
+    }
+
+/* 6 haneli kod kutusu: büyük, ortalı, harf aralıklı */
+.code-input {
+    height: 56px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: .5em;
+    padding-left: .5em; /* letter-spacing sağa kaydırmasın diye */
+}
+
+.field-error {
+    display: block;
+    color: var(--danger-text);
+    font-size: 12.5px;
+    margin-top: 6px;
+}
+
+/* Sunucudan gelen genel hatalar (asp-validation-summary) */
+.auth-alert {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-top: 14px;
+    font-size: 13px;
+}
+
+    .auth-alert ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .auth-alert.validation-summary-valid {
+        display: none;
+    }
+/* hata yokken gizle */
+
+.auth-success {
+    background: var(--sage-soft);
+    color: var(--sage-strong);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+/* ---------- Buton ---------- */
+.btn-sage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 44px;
+    margin-top: 20px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--sage-strong);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color .15s;
+}
+
+    .btn-sage:hover {
+        background: var(--sage-hover);
+    }
+
+    .btn-sage:focus-visible {
+        outline: 2px solid var(--sage);
+        outline-offset: 2px;
+    }
+
+/* ---------- Alt kısım ---------- */
+.auth-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+    .auth-meta .timer {
+        font-weight: 600;
+        color: var(--peach-strong);
+    }
+
+        .auth-meta .timer.expired {
+            color: var(--danger-text);
+        }
+
+.auth-footer {
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-soft);
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* ---------- Kayıt / giriş formları için ek ---------- */
+.auth-field {
+    margin-bottom: 14px;
+}
+
+.auth-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+@media (max-width: 480px) {
+    .auth-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.auth-card.wide {
+    max-width: 480px;
+}
