@@ -1,31 +1,55 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using MyAcademy_IdentityEmail.Context;
+using MyAcademy_IdentityEmail.Entities;
+using MyAcademy_IdentityEmail.Context;
+using MyAcademy_IdentityEmail.Entities;
 
-namespace MyAcademy_IdentityEmail.Controllers
+namespace MYAcademy_IdentityEmail.Controllers
 {
     public class MessageController : Controller
     {
-        private readonly EmailContext _emailContext;
-
-        public MessageController(EmailContext emailContext)
+        private readonly EmailContext _context;
+        private readonly UserManager<AppUser> _userManager;
+        public MessageController(EmailContext context, UserManager<AppUser> userManager)
         {
-            _emailContext = emailContext;
+            _context = context;
+            _userManager = userManager;
         }
-
         public IActionResult Inbox()
         {
-            var values=_emailContext.Messages.ToList();
+            var values = _context.Messages.ToList();
             return View(values);
         }
 
-        public IActionResult SendBox()
+        public async Task<IActionResult> Sendbox()
         {
-            return View();
+            var value = await _userManager.GetUserAsync(User);
+
+            var messageList = _context.Messages.Where(x => x.SenderEmail == value.Email).ToList();
+
+            return View(messageList);
         }
 
         public IActionResult CreateMessage()
         {
             return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateMessage(Message message)
+        {
+            var values = await _userManager.GetUserAsync(User);
+
+            message.SendDate = DateTime.Now;
+            message.SenderEmail = values.Email;
+            message.IsRead = false;
+            message.CategoryId = 1;
+            _context.Messages.Add(message);
+
+            _context.SaveChanges();
+            return RedirectToAction("Sendbox");
+
         }
     }
 }

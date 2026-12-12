@@ -46,12 +46,12 @@ namespace MyAcademy_IdentityEmail.Controllers
                 user,
                 model.Password,
                 isPersistent: false,
-                lockoutOnFailure: true
+                lockoutOnFailure: false
             );
 
             if (result.Succeeded)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Inbox", "Message");
             }
 
             if (result.IsLockedOut)
