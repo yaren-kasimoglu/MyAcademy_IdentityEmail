@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using MyAcademy_IdentityEmail.Context;
 using MyAcademy_IdentityEmail.Entities;
 using MyAcademy_IdentityEmail.Settings;
+using MyAcademy_IdentityEmail.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<EmailContext>();
@@ -9,6 +10,7 @@ builder.Services.AddDbContext<EmailContext>();
 builder.Services.AddIdentity<AppUser,IdentityRole>().AddEntityFrameworkStores<EmailContext>().AddDefaultTokenProviders();
 
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
+builder.Services.AddScoped<EmailService>();
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 

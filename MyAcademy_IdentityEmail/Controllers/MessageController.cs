@@ -2,10 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using MyAcademy_IdentityEmail.Context;
 using MyAcademy_IdentityEmail.Entities;
-using MyAcademy_IdentityEmail.Context;
-using MyAcademy_IdentityEmail.Entities;
 
-namespace MYAcademy_IdentityEmail.Controllers
+namespace MyAcademy_IdentityEmail.Controllers
 {
     public class MessageController : Controller
     {

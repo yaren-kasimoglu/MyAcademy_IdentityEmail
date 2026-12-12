@@ -46,7 +46,7 @@ namespace MyAcademy_IdentityEmail.Controllers
                 user,
                 model.Password,
                 isPersistent: false,
-                lockoutOnFailure: false
+                lockoutOnFailure: true
             );
 
             if (result.Succeeded)
