@@ -17,5 +17,7 @@ namespace MyAcademy_IdentityEmail.Models
         public string MessageDetail { get; set; } = string.Empty;
 
         public int? CategoryId { get; set; }
+
+        public int? DraftId { get; set; }
     }
 }
