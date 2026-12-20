@@ -1,0 +1,102 @@
+﻿@model List<MyAcademy_IdentityEmail.Entities.TeamGroup>
+@{
+    ViewData["Title"] = "Ekiplerim";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<style>
+    .team-panel {
+        padding: 1.5rem;
+    }
+
+    .team-form {
+        display: grid;
+        grid-template-columns: 1fr 2fr auto;
+        gap: .75rem;
+        align-items: end;
+        margin-bottom: 1.5rem;
+    }
+
+    .team-label {
+        display: block;
+        font-size: .85rem;
+        font-weight: 500;
+        color: #6c757d;
+        margin-bottom: .35rem;
+    }
+
+    .team-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: .9rem 0;
+        border-top: 1px solid rgba(0,0,0,.07);
+    }
+
+    .team-name {
+        font-weight: 600;
+    }
+
+    .team-emails {
+        color: #6c757d;
+        font-size: .875rem;
+        word-break: break-word;
+    }
+
+    @@media (max-width: 767.98px) {
+        .team-form {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="inbox-container">
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">Ekiplerim</h1>
+            <p class="inbox-subtitle">Sık mesaj attığın kişileri gruplara ayır, Yeni Mesaj ekranında tek tıkla ekle.</p>
+        </div>
+    </div>
+
+    <section class="inbox-panel team-panel">
+
+        @if (TempData["TeamError"] != null)
+        {
+            <div class="alert alert-danger">@TempData["TeamError"]</div>
+        }
+
+        <form asp-action="Create" method="post" class="team-form">
+            <div>
+                <label class="team-label" for="name">Ekip adı</label>
+                <input id="name" name="name" class="form-control" maxlength="50" placeholder="ör. Proje Ekibi" required />
+            </div>
+            <div>
+                <label class="team-label" for="memberEmails">Üyeler (virgülle)</label>
+                <input id="memberEmails" name="memberEmails" type="email" multiple class="form-control"
+                       placeholder="ayse@mail.com, mehmet@mail.com" required />
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ekle</button>
+        </form>
+
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted mb-0">Henüz ekip oluşturmadın.</p>
+        }
+
+        @foreach (var team in Model)
+        {
+            <div class="team-item">
+                <i class="bi bi-people fs-4 text-secondary"></i>
+                <div class="flex-grow-1">
+                    <div class="team-name">@team.Name</div>
+                    <div class="team-emails">@team.MemberEmails</div>
+                </div>
+                <form asp-action="Delete" asp-route-id="@team.TeamGroupId" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Ekibi sil">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </form>
+            </div>
+        }
+    </section>
+</main>

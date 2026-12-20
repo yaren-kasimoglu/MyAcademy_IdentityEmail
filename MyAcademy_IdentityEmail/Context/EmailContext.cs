@@ -57,5 +57,6 @@ namespace MyAcademy_IdentityEmail.Context
         public DbSet<Category> Categories { get; set; }
         public DbSet<Message> Messages { get; set; }
         public DbSet<MessageRecipient> MessageRecipients { get; set; }
+        public DbSet<TeamGroup> TeamGroups { get; set; }
     }
 }

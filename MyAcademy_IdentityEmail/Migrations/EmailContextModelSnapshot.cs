@@ -369,6 +369,33 @@ namespace MyAcademy_IdentityEmail.Migrations
                     b.ToTable("MessageRecipients");
                 });
 
+            modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.TeamGroup", b =>
+                {
+                    b.Property<int>("TeamGroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TeamGroupId"));
+
+                    b.Property<string>("MemberEmails")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("TeamGroupId");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("TeamGroups");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -455,6 +482,17 @@ namespace MyAcademy_IdentityEmail.Migrations
                     b.Navigation("Message");
 
                     b.Navigation("Receiver");
+                });
+
+            modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.TeamGroup", b =>
+                {
+                    b.HasOne("MyAcademy_IdentityEmail.Entities.AppUser", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("MyAcademy_IdentityEmail.Entities.Category", b =>
