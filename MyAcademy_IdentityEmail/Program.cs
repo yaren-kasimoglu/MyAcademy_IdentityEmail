@@ -7,7 +7,13 @@ using MyAcademy_IdentityEmail.Services;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<EmailContext>();
 
-builder.Services.AddIdentity<AppUser,IdentityRole>().AddEntityFrameworkStores<EmailContext>().AddDefaultTokenProviders();
+builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
+{
+    options.SignIn.RequireConfirmedEmail = true;
+    options.User.RequireUniqueEmail = true;
+})
+.AddEntityFrameworkStores<EmailContext>()
+.AddDefaultTokenProviders();
 
 builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("SmtpSettings"));
 builder.Services.AddScoped<EmailService>();
@@ -29,6 +35,8 @@ app.UseHttpsRedirection();
 app.UseStatusCodePagesWithReExecute("/ErrorPages/Page{0}", "?statusCode={0}");
 
 app.UseRouting();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
