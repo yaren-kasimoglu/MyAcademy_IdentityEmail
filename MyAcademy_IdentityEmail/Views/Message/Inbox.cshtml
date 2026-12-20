@@ -3,7 +3,14 @@
 @model List<MessageRecipient>
 
 @{
-    ViewData["Title"] = "Inbox";
+    // Bu view birden fazla sayfada kullanılıyor (Gelen Kutusu, Yıldızlı...).
+    // Başlıklar controller'dan ViewData ile gelir; gelmezse Gelen Kutusu varsayılır.
+    var pageTitle = ViewData["PageTitle"] as string ?? "Gelen Kutusu";
+    var pageSubtitle = ViewData["PageSubtitle"] as string ?? "Gelen mesajlarınızı görüntüleyin ve yönetin.";
+    var emptyText = ViewData["EmptyText"] as string ?? "Gelen kutunuzda henüz mesaj yok.";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "Inbox";
+    bool isTrash = ViewData["IsTrash"] as bool? == true;
+    ViewData["Title"] = pageTitle;
     Layout = "~/Views/MessageLayout/Index.cshtml";
 
     var tr = new CultureInfo("tr-TR");
@@ -77,11 +84,11 @@
     <div class="inbox-header">
         <div>
             <h1 class="inbox-title">
-                Gelen Kutusu
+                @pageTitle
                 <span class="inbox-stat"><span id="totalCount">@totalCount</span> mesaj</span>
                 <span class="inbox-stat is-unread"><span id="unreadCount">@unreadCount</span> okunmamış</span>
             </h1>
-            <p class="inbox-subtitle">Gelen mesajlarınızı görüntüleyin ve yönetin.</p>
+            <p class="inbox-subtitle">@pageSubtitle</p>
         </div>
         <span class="inbox-updated"><i class="bi bi-arrow-repeat me-1"></i>Son eşitleme: bugün @DateTime.Now.ToString("HH:mm", tr)</span>
     </div>
@@ -117,13 +124,17 @@
             <button type="button" class="icon-btn bulk-action" id="markUnreadBtn" data-bs-toggle="tooltip" data-bs-title="Okunmadı olarak işaretle" aria-label="Okunmadı olarak işaretle">
                 <i class="bi bi-envelope"></i>
             </button>
-            <button type="button" class="icon-btn bulk-action" id="deleteBtn" data-bs-toggle="tooltip" data-bs-title="Sil" aria-label="Sil">
-                <i class="bi bi-trash3"></i>
-            </button>
+            @* Çöp kutusundaki mesaj zaten silinmiş; orada sil butonunu göstermiyoruz *@
+            @if (!isTrash)
+            {
+                <button type="button" class="icon-btn bulk-action" id="deleteBtn" data-bs-toggle="tooltip" data-bs-title="Sil" aria-label="Sil">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            }
 
             <span class="toolbar-divider"></span>
 
-            <a asp-action="Inbox" class="icon-btn" id="refreshBtn" data-bs-toggle="tooltip" data-bs-title="Yenile" aria-label="Yenile">
+            <a asp-action="@currentAction" class="icon-btn" id="refreshBtn" data-bs-toggle="tooltip" data-bs-title="Yenile" aria-label="Yenile">
                 <i class="bi bi-arrow-clockwise"></i>
             </a>
 
@@ -148,8 +159,28 @@
                     if (string.IsNullOrWhiteSpace(name)) name = SenderName(senderEmail);
                     var categoryName = mail.Category?.CategoryName;
 
-                    <li class="mail-item" data-id="@mail.MessageId" data-read="@(item.IsRead ? "true" : "false")">
+                    <li class="mail-item" data-id="@mail.MessageId" data-read="@(item.IsRead ? "true" : "false")" data-starred="@(item.IsStarred ? "true" : "false")">
                         <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
+
+                        @if (isTrash)
+                        {
+                            @* Çöp kutusunda yıldız yerine "geri al" butonu görünür *@
+                            <form asp-action="Restore" asp-route-id="@mail.MessageId" method="post" style="grid-area: star; margin: 0;">
+                                <button type="submit" class="mail-star" aria-label="Geri al" title="Gelen kutusuna geri al">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            @* Yıldız: küçük bir POST formu. Basınca sunucuda IsStarred tersine döner ve sayfa yenilenir. *@
+                            <form asp-action="ToggleStar" asp-route-id="@mail.MessageId" method="post" style="grid-area: star; margin: 0;">
+                                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                <button type="submit" class="mail-star" aria-label="@(item.IsStarred ? "Yıldızı kaldır" : "Yıldızla")">
+                                    <i class="bi @(item.IsStarred ? "bi-star-fill" : "bi-star")"></i>
+                                </button>
+                            </form>
+                        }
                         <span class="mail-avatar @AvatarClass(senderEmail)">@Initials(name)</span>
                         <span class="mail-sender" title="@senderEmail">@name</span>
                         <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" class="mail-body">
@@ -172,7 +203,7 @@
         <div class="mail-empty" id="mailEmpty" @(totalCount == 0 ? "" : "hidden")>
             <i class="bi bi-inbox"></i>
             <strong>Mesaj bulunamadı</strong>
-            @(totalCount == 0 ? "Gelen kutunuzda henüz mesaj yok." : "Seçili filtre veya aramayla eşleşen bir mesaj yok.")
+            @(totalCount == 0 ? emptyText : "Seçili filtre veya aramayla eşleşen bir mesaj yok.")
         </div>
 
         <div class="inbox-footer">
@@ -180,6 +211,13 @@
             <span class="d-none d-sm-inline">Mesajlar 30 gün sonra arşive taşınır.</span>
         </div>
     </section>
+
+    @* Toplu işlem formu: görünmez. Toolbar'daki butonlara basınca JavaScript seçili mesajların
+       Id'lerini bu forma ekler, "operation" alanını doldurur ve formu gönderir. *@
+    <form asp-action="BulkAction" method="post" id="bulkForm" hidden>
+        <input type="hidden" name="operation" id="bulkOperation" />
+        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+    </form>
 </main>
 
 

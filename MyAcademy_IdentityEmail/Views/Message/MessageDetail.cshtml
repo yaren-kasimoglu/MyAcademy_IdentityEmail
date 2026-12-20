@@ -8,6 +8,7 @@
 
     var tr = new CultureInfo("tr-TR");
     bool isSender = ViewBag.IsSender == true;
+    bool isDeleted = ViewBag.IsDeleted == true;
 
     var senderName = (Model.Sender.Name + " " + Model.Sender.Surname).Trim();
     var toList = Model.Recipients.Where(r => r.Type == RecipientType.To).ToList();
@@ -109,9 +110,29 @@
             </h1>
             <p class="inbox-subtitle">@(isSender ? "Gönderdiğiniz mesaj" : "Gelen mesaj")</p>
         </div>
-        <a asp-action="@(isSender ? "Sendbox" : "Inbox")" class="btn btn-sm btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>@(isSender ? "Gönderilenler" : "Gelen Kutusu")
-        </a>
+        <div class="d-flex gap-2">
+            <a asp-action="@(isSender ? "Sendbox" : isDeleted ? "Trash" : "Inbox")" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>@(isSender ? "Gönderilenler" : isDeleted ? "Çöp Kutusu" : "Gelen Kutusu")
+            </a>
+
+            @* Silme / geri alma sadece alıcı için: her kullanıcı kendi kopyasını yönetir *@
+            @if (!isSender && !isDeleted)
+            {
+                <form asp-action="MoveToTrash" asp-route-id="@Model.MessageId" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-trash3 me-1"></i>Sil
+                    </button>
+                </form>
+            }
+            else if (!isSender && isDeleted)
+            {
+                <form asp-action="Restore" asp-route-id="@Model.MessageId" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Geri Al
+                    </button>
+                </form>
+            }
+        </div>
     </div>
 
     <section class="inbox-panel detail-panel">

@@ -3,13 +3,17 @@
 @model List<Message>
 
 @{
-    ViewData["Title"] = "Giden Kutusu";
+    // Bu view hem Gönderilenler hem Taslaklar sayfasında kullanılıyor.
+    bool isDrafts = ViewData["IsDrafts"] as bool? == true;
+    var pageTitle = isDrafts ? "Taslaklar" : "Giden Kutusu";
+    var currentAction = isDrafts ? "Drafts" : "Sendbox";
+    ViewData["Title"] = pageTitle;
     Layout = "~/Views/MessageLayout/Index.cshtml";
 
     var tr = new CultureInfo("tr-TR");
     var totalCount = Model?.Count ?? 0;
     // Gönderilen mesajlarda "okunmamış" = alıcı henüz açmamış
-    var unreadCount = Model?.Count(x => x.Recipients.Any(r => !r.IsRead)) ?? 0;
+    var unreadCount = isDrafts ? 0 : Model?.Count(x => x.Recipients.Any(r => !r.IsRead)) ?? 0;
 }
 
 @functions {
@@ -78,11 +82,11 @@
     <div class="inbox-header">
         <div>
             <h1 class="inbox-title">
-                Giden Kutusu
+                @pageTitle
                 <span class="inbox-stat"><span id="totalCount">@totalCount</span> mesaj</span>
                 <span class="inbox-stat is-unread"><span id="unreadCount">@unreadCount</span> henüz okunmadı</span>
             </h1>
-            <p class="inbox-subtitle">Gönderdiğiniz mesajları görüntüleyin ve yönetin.</p>
+            <p class="inbox-subtitle">@(isDrafts ? "Kaydettiğiniz taslaklar. Tıklayarak düzenleyip gönderebilirsiniz." : "Gönderdiğiniz mesajları görüntüleyin ve yönetin.")</p>
         </div>
         <span class="inbox-updated"><i class="bi bi-arrow-repeat me-1"></i>Son eşitleme: bugün @DateTime.Now.ToString("HH:mm", tr)</span>
     </div>
@@ -118,7 +122,7 @@
 
             <span class="toolbar-divider"></span>
 
-            <a asp-action="Sendbox" class="icon-btn" id="refreshBtn" data-bs-toggle="tooltip" data-bs-title="Yenile" aria-label="Yenile">
+            <a asp-action="@currentAction" class="icon-btn" id="refreshBtn" data-bs-toggle="tooltip" data-bs-title="Yenile" aria-label="Yenile">
                 <i class="bi bi-arrow-clockwise"></i>
             </a>
 
@@ -139,7 +143,7 @@
                     // Şimdilik tek alıcı var; CC gelince burası listeye dönüşecek
                     var receiver = mail.Recipients.FirstOrDefault()?.Receiver;
                     var receiverEmail = receiver?.Email;
-                    var name = receiver == null ? "Bilinmeyen" : (receiver.Name + " " + receiver.Surname).Trim();
+                    var name = receiver == null ? (isDrafts ? "(alıcı yok)" : "Bilinmeyen") : (receiver.Name + " " + receiver.Surname).Trim();
                     if (string.IsNullOrWhiteSpace(name)) name = PersonName(receiverEmail);
                     // Tüm alıcılar okuduysa "okundu" say
                     var isRead = mail.Recipients.Count > 0 && mail.Recipients.All(r => r.IsRead);
@@ -150,7 +154,8 @@
                         <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
                         <span class="mail-avatar @AvatarClass(receiverEmail)">@Initials(name)</span>
                         <span class="mail-sender" title="@receiverEmail"><span class="text-muted">Kime:</span> @name</span>
-                        <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" class="mail-body">
+                        @* Taslağa tıklayınca düzenleme formu, gönderilmiş mesaja tıklayınca detay açılır *@
+                        <a href="@(isDrafts? Url.Action("CreateMessage", new { draftId = mail.MessageId }) : Url.Action("MessageDetail", new { id = mail.MessageId }))" class="mail-body">
                             <span class="mail-subject">@mail.Subject</span>
                             <span class="mail-preview">@Preview(mail.MessageDetail)</span>
                         </a>
@@ -159,7 +164,11 @@
                             {
                                 <span class="mail-label @LabelClass(categoryName)">@categoryName</span>
                             }
-                            @if (isRead)
+                            @if (isDrafts)
+                            {
+                                <i class="bi bi-pencil text-muted" data-bs-toggle="tooltip" data-bs-title="Taslak" aria-label="Taslak"></i>
+                            }
+                            else if (isRead)
                             {
                                 <i class="bi bi-check2-all text-primary" data-bs-toggle="tooltip" data-bs-title="Alıcı okudu" aria-label="Alıcı okudu"></i>
                             }
@@ -178,7 +187,7 @@
         <div class="mail-empty" id="mailEmpty" @(totalCount == 0 ? "" : "hidden")>
             <i class="bi bi-send"></i>
             <strong>Mesaj bulunamadı</strong>
-            @(totalCount == 0 ? "Henüz gönderilmiş bir mesajınız yok." : "Seçili filtre veya aramayla eşleşen bir mesaj yok.")
+            @(totalCount == 0 ? (isDrafts ? "Kayıtlı taslağınız yok." : "Henüz gönderilmiş bir mesajınız yok.") : "Seçili filtre veya aramayla eşleşen bir mesaj yok.")
         </div>
 
         <div class="inbox-footer">
@@ -186,4 +195,11 @@
             <span class="d-none d-sm-inline">Mesajlar 30 gün sonra arşive taşınır.</span>
         </div>
     </section>
+
+    @* Toplu silme formu: görünmez. Çöp ikonuna basınca JavaScript seçili mesajların Id'lerini
+       bu forma ekleyip gönderir. Giden kutusunda sadece "sil" işlemi var. *@
+    <form asp-action="DeleteSent" method="post" id="bulkForm" hidden>
+        <input type="hidden" name="operation" id="bulkOperation" />
+        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+    </form>
 </main>
