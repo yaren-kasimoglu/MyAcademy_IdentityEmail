@@ -38,6 +38,8 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+app.UseStaticFiles();
+
 app.UseHttpsRedirection();
 
 app.UseStatusCodePagesWithReExecute("/ErrorPages/Page{0}", "?statusCode={0}");

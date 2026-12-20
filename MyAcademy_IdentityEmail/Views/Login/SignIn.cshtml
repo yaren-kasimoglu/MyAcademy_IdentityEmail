@@ -8,7 +8,6 @@
 <h1 class="auth-title">Tekrar hoş geldin</h1>
 <p class="auth-subtitle">Gelen kutuna ulaşmak için giriş yap.</p>
 
-@* ConfirmEmail'den gelen tek seferlik başarı mesajı (TempData) *@
 @if (TempData["Success"] != null)
 {
     <div class="auth-success"><i class="bi bi-check-circle"></i> @TempData["Success"]</div>
@@ -28,7 +27,9 @@
         <span asp-validation-for="Password" class="field-error"></span>
     </div>
 
-    @* "Beni hatırla" kutusu ve "Şifremi unuttum" linki ileriki adımlarda buraya gelecek *@
+    <div class="auth-field" style="text-align: right; margin-top: -.25rem;">
+        <a asp-action="ForgotPassword">Şifremi unuttum</a>
+    </div>
 
     <!-- "Kullanıcı adı veya şifre hatalı", "hesap kilitlendi" gibi hatalar burada görünür -->
     <div asp-validation-summary="ModelOnly" class="auth-alert"></div>

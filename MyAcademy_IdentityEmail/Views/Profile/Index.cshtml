@@ -1,0 +1,169 @@
+﻿@model MyAcademy_IdentityEmail.Models.ProfileViewModel
+@{
+    ViewData["Title"] = "Profilim";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var fullName = (Model.Name + " " + Model.Surname).Trim();
+    var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length switch
+    {
+        0 => "?",
+        1 => parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper(),
+        _ => (parts[0][0].ToString() + parts[^1][0]).ToUpper()
+    };
+}
+
+<style>
+    .profile-panel {
+        padding: 1.75rem;
+        max-width: 760px;
+    }
+
+    .profile-head {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .profile-avatar {
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #E3EDE6;
+        color: #4D7A5B;
+        font-size: 1.6rem;
+        font-weight: 600;
+        object-fit: cover;
+    }
+
+    .profile-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .profile-sub {
+        color: #6c757d;
+        font-size: .9rem;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem 1.25rem;
+    }
+
+        .profile-grid .full {
+            grid-column: 1 / -1;
+        }
+
+    .profile-label {
+        display: block;
+        font-size: .85rem;
+        font-weight: 500;
+        color: #6c757d;
+        margin-bottom: .35rem;
+    }
+
+    .profile-error {
+        color: #c0392b;
+        font-size: .8rem;
+    }
+
+    @@media (max-width: 575.98px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="inbox-container">
+
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">Profilim</h1>
+            <p class="inbox-subtitle">Hesap bilgilerinizi görüntüleyin ve güncelleyin.</p>
+        </div>
+    </div>
+
+    <section class="inbox-panel profile-panel">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+
+        <div class="profile-head">
+            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+            {
+                <img src="@Model.ImageUrl" alt="Profil fotoğrafı" class="profile-avatar" />
+            }
+            else
+            {
+                <span class="profile-avatar">@initials</span>
+            }
+            <div>
+                <p class="profile-name">@fullName</p>
+                <div class="profile-sub">@@@Model.UserName · @Model.Email</div>
+
+                @* Fotoğraf yükleme ayrı bir form: dosya göndermek için enctype="multipart/form-data" şart *@
+                <form asp-action="UploadPhoto" method="post" enctype="multipart/form-data" class="d-flex gap-2 mt-2">
+                    <input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp" class="form-control form-control-sm" required />
+                    <button type="submit" class="btn btn-sm btn-outline-secondary text-nowrap">
+                        <i class="bi bi-upload me-1"></i>Fotoğraf Yükle
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        @if (TempData["PhotoError"] != null)
+        {
+            <div class="alert alert-danger">@TempData["PhotoError"]</div>
+        }
+
+        <form asp-action="Index" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="profile-grid">
+                <div>
+                    <label asp-for="Name" class="profile-label">Ad</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="profile-error"></span>
+                </div>
+                <div>
+                    <label asp-for="Surname" class="profile-label">Soyad</label>
+                    <input asp-for="Surname" class="form-control" />
+                    <span asp-validation-for="Surname" class="profile-error"></span>
+                </div>
+
+                @* Kullanıcı adı ve e-posta giriş/doğrulama için kullanıldığı için burada sadece gösteriliyor *@
+                <div>
+                    <label class="profile-label">Kullanıcı adı</label>
+                    <input value="@Model.UserName" class="form-control" disabled />
+                </div>
+                <div>
+                    <label class="profile-label">E-posta</label>
+                    <input value="@Model.Email" class="form-control" disabled />
+                </div>
+
+                <div class="full">
+                    <label asp-for="Description" class="profile-label">Hakkımda</label>
+                    <textarea asp-for="Description" class="form-control" rows="3" maxlength="500"
+                              placeholder="Kendinden kısaca bahset (isteğe bağlı)"></textarea>
+                    <span asp-validation-for="Description" class="profile-error"></span>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check2 me-1"></i>Kaydet
+                </button>
+            </div>
+        </form>
+    </section>
+</main>
