@@ -26,6 +26,9 @@ namespace MyAcademy_IdentityEmail.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SignUp(UserRegisterViewModel userRegisterViewModel)
         {
+            if (!ModelState.IsValid)
+                return View(userRegisterViewModel);
+
             int validationCode = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000); //tahmin edilemeyen kod üretmek içinr andomdan çevrildi
 
             AppUser appUser = new AppUser()
@@ -103,6 +106,31 @@ namespace MyAcademy_IdentityEmail.Controllers
 
             TempData["Success"] = "E-postanız doğrulandı, giriş yapabilirsiniz.";
             return RedirectToAction("SignIn", "Login");
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendCode(string email) //ykodu yeniden gönder
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user == null || user.EmailConfirmed)
+                return RedirectToAction("SignIn", "Login");
+
+            int newCode = System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000, 1000000);
+            user.ValidCode = newCode;
+            user.ValidCodeExpiresAt = DateTime.UtcNow.AddMinutes(3);
+            await _userManager.UpdateAsync(user);
+
+            await _emailService.SendEmailAsync(
+                user.Email!,
+                user.Name + " " + user.Surname,
+                "Yeni Doğrulama Kodu",
+                "Yeni doğrulama kodunuz: " + newCode
+            );
+
+            TempData["Info"] = "Yeni kod gönderildi. Eski kod artık geçersiz.";
+            return RedirectToAction("ConfirmEmail", new { email = user.Email });
         }
     }
 }

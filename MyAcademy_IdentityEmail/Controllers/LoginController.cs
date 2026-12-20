@@ -58,9 +58,10 @@ namespace MyAcademy_IdentityEmail.Controllers
             {
                 ModelState.AddModelError("", "Hesabınız geçici olarak kilitlendi.");
             }
-            else if (result.IsNotAllowed)
+            else if (result.IsNotAllowed && !user.EmailConfirmed)
             {
-                ModelState.AddModelError("", "Giriş yapmanıza izin verilmiyor.");
+                TempData["Info"] = "Giriş yapabilmek için önce e-postanızı doğrulamalısınız.";
+                return RedirectToAction("ConfirmEmail", "Register", new { email = user.Email });
             }
             //else if (result.RequiresTwoFactor)
             //{
@@ -72,6 +73,14 @@ namespace MyAcademy_IdentityEmail.Controllers
             }
 
             return View(model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("SignIn");
         }
     }
 }

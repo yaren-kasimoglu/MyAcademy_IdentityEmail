@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Mvc;
 using MyAcademy_IdentityEmail.Context;
 using MyAcademy_IdentityEmail.Entities;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MyAcademy_IdentityEmail.Controllers
 {
+    [Authorize]
     public class MessageController : Controller
     {
         private readonly EmailContext _context;

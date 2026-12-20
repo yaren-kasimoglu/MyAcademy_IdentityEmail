@@ -280,3 +280,13 @@ a {
 .auth-card.wide {
     max-width: 480px;
 }
+
+.link-button {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
