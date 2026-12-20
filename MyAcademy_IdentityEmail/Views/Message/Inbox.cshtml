@@ -1,6 +1,6 @@
 ﻿@using System.Globalization
 @using MyAcademy_IdentityEmail.Entities
-@model List<Message>
+@model List<MessageRecipient>
 
 @{
     ViewData["Title"] = "Inbox";
@@ -65,6 +65,9 @@
         "fatura" => "label-invoice",
         "kişisel" => "label-personal",
         "destek" => "label-support",
+        "finans" => "label-invoice",
+        "eğitim" => "label-support",
+        "sosyal" => "label-personal",
         _ => "label-work"
     };
 }
@@ -136,15 +139,19 @@
         <ul class="mail-list" id="mailList">
             @if (Model != null)
             {
-                foreach (var mail in Model)
+                foreach (var item in Model)
                 {
-                    var name = SenderName(mail.SenderEmail);
+                    // item = bana gelen kopya (okundu bilgisi burada), mail = mesajın kendisi
+                    var mail = item.Message;
+                    var senderEmail = mail.Sender.Email;
+                    var name = (mail.Sender.Name + " " + mail.Sender.Surname).Trim();
+                    if (string.IsNullOrWhiteSpace(name)) name = SenderName(senderEmail);
                     var categoryName = mail.Category?.CategoryName;
 
-                    <li class="mail-item" data-id="@mail.MessageId" data-read="@(mail.IsRead ? "true" : "false")">
+                    <li class="mail-item" data-id="@mail.MessageId" data-read="@(item.IsRead ? "true" : "false")">
                         <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
-                        <span class="mail-avatar @AvatarClass(mail.SenderEmail)">@Initials(name)</span>
-                        <span class="mail-sender" title="@mail.SenderEmail">@name</span>
+                        <span class="mail-avatar @AvatarClass(senderEmail)">@Initials(name)</span>
+                        <span class="mail-sender" title="@senderEmail">@name</span>
                         <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" class="mail-body">
                             <span class="mail-subject">@mail.Subject</span>
                             <span class="mail-preview">@Preview(mail.MessageDetail)</span>

@@ -9,7 +9,7 @@
     var tr = new CultureInfo("tr-TR");
     var totalCount = Model?.Count ?? 0;
     // Gönderilen mesajlarda "okunmamış" = alıcı henüz açmamış
-    var unreadCount = Model?.Count(x => !x.IsRead) ?? 0;
+    var unreadCount = Model?.Count(x => x.Recipients.Any(r => !r.IsRead)) ?? 0;
 }
 
 @functions {
@@ -66,6 +66,9 @@
         "fatura" => "label-invoice",
         "kişisel" => "label-personal",
         "destek" => "label-support",
+        "finans" => "label-invoice",
+        "eğitim" => "label-support",
+        "sosyal" => "label-personal",
         _ => "label-work"
     };
 }
@@ -133,14 +136,20 @@
             {
                 foreach (var mail in Model)
                 {
-                    var name = PersonName(mail.ReceiverEmail);
+                    // Şimdilik tek alıcı var; CC gelince burası listeye dönüşecek
+                    var receiver = mail.Recipients.FirstOrDefault()?.Receiver;
+                    var receiverEmail = receiver?.Email;
+                    var name = receiver == null ? "Bilinmeyen" : (receiver.Name + " " + receiver.Surname).Trim();
+                    if (string.IsNullOrWhiteSpace(name)) name = PersonName(receiverEmail);
+                    // Tüm alıcılar okuduysa "okundu" say
+                    var isRead = mail.Recipients.Count > 0 && mail.Recipients.All(r => r.IsRead);
                     var categoryName = mail.Category?.CategoryName;
 
                     @* data-read burada alıcının okuyup okumadığını gösterir; "Okunmayanlar" filtresi buna göre çalışır *@
-                    <li class="mail-item" data-id="@mail.MessageId" data-read="@(mail.IsRead ? "true" : "false")">
+                    <li class="mail-item" data-id="@mail.MessageId" data-read="@(isRead ? "true" : "false")">
                         <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
-                        <span class="mail-avatar @AvatarClass(mail.ReceiverEmail)">@Initials(name)</span>
-                        <span class="mail-sender" title="@mail.ReceiverEmail"><span class="text-muted">Kime:</span> @name</span>
+                        <span class="mail-avatar @AvatarClass(receiverEmail)">@Initials(name)</span>
+                        <span class="mail-sender" title="@receiverEmail"><span class="text-muted">Kime:</span> @name</span>
                         <a asp-controller="Message" asp-action="MessageDetail" asp-route-id="@mail.MessageId" class="mail-body">
                             <span class="mail-subject">@mail.Subject</span>
                             <span class="mail-preview">@Preview(mail.MessageDetail)</span>
@@ -150,7 +159,7 @@
                             {
                                 <span class="mail-label @LabelClass(categoryName)">@categoryName</span>
                             }
-                            @if (mail.IsRead)
+                            @if (isRead)
                             {
                                 <i class="bi bi-check2-all text-primary" data-bs-toggle="tooltip" data-bs-title="Alıcı okudu" aria-label="Alıcı okudu"></i>
                             }
