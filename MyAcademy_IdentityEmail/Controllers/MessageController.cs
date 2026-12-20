@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using MyAcademy_IdentityEmail.Context;
 using MyAcademy_IdentityEmail.Entities;
-using Microsoft.AspNetCore.Authorization;
+using MyAcademy_IdentityEmail.Models;
 
 namespace MyAcademy_IdentityEmail.Controllers
 {
@@ -11,45 +13,82 @@ namespace MyAcademy_IdentityEmail.Controllers
     {
         private readonly EmailContext _context;
         private readonly UserManager<AppUser> _userManager;
+
         public MessageController(EmailContext context, UserManager<AppUser> userManager)
         {
             _context = context;
             _userManager = userManager;
         }
-        public IActionResult Inbox()
+
+        public async Task<IActionResult> Inbox()
         {
-            var values = _context.Messages.ToList();
+            var user = await _userManager.GetUserAsync(User);
+
+            var values = await _context.MessageRecipients
+                .Where(r => r.ReceiverId == user!.Id && !r.IsDeleted && !r.Message.IsDraft)
+                .Include(r => r.Message).ThenInclude(m => m.Sender)
+                .Include(r => r.Message).ThenInclude(m => m.Category)
+                .OrderByDescending(r => r.Message.SendDate)
+                .ToListAsync();
+
             return View(values);
         }
 
         public async Task<IActionResult> Sendbox()
         {
-            var value = await _userManager.GetUserAsync(User);
+            var user = await _userManager.GetUserAsync(User);
 
-            var messageList = _context.Messages.Where(x => x.SenderEmail == value.Email).ToList();
+            var values = await _context.Messages
+                .Where(m => m.SenderId == user!.Id && !m.IsDraft && !m.IsDeletedBySender)
+                .Include(m => m.Category)
+                .Include(m => m.Recipients).ThenInclude(r => r.Receiver)
+                .OrderByDescending(m => m.SendDate)
+                .ToListAsync();
 
-            return View(messageList);
+            return View(values);
         }
 
+        [HttpGet]
         public IActionResult CreateMessage()
         {
-            return View();
+            return View(new CreateMessageViewModel());
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateMessage(Message message)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateMessage(CreateMessageViewModel model)
         {
-            var values = await _userManager.GetUserAsync(User);
+            if (!ModelState.IsValid)
+                return View(model);
 
-            message.SendDate = DateTime.Now;
-            message.SenderEmail = values.Email;
-            message.IsRead = false;
-            message.CategoryId = 1;
+            var sender = await _userManager.GetUserAsync(User);
+            var receiver = await _userManager.FindByEmailAsync(model.ReceiverEmail);
+
+            if (receiver == null)
+            {
+                ModelState.AddModelError(nameof(model.ReceiverEmail), "Bu e-posta ile kayıtlı bir kullanıcı yok.");
+                return View(model);
+            }
+
+            var message = new Message
+            {
+                SenderId = sender!.Id,
+                Subject = model.Subject,
+                MessageDetail = model.MessageDetail,
+                SendDate = DateTime.Now,
+                CategoryId = model.CategoryId
+            };
+
+            message.Recipients.Add(new MessageRecipient
+            {
+                ReceiverId = receiver.Id,
+                Type = RecipientType.To
+            });
+
             _context.Messages.Add(message);
+            await _context.SaveChangesAsync();
 
-            _context.SaveChanges();
             return RedirectToAction("Sendbox");
-
         }
     }
 }
