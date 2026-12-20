@@ -1,5 +1,7 @@
 # 📬 Postane — ASP.NET Core Identity E-posta Uygulaması
 
+🇹🇷 Türkçe | [🇬🇧 English](README.en.md)
+
 M&Y Akademi 12. Dönem **Proje 02: Identity Email Case** kapsamında geliştirilmiş, kullanıcıların birbirine mesaj gönderebildiği kurumsal bir e-posta uygulaması.
 
 Kayıt, 6 haneli e-posta doğrulaması, giriş ve hesap kilitleme gibi kimlik işlemlerinden gelen/giden kutusu, taslaklar, yıldızlı mesajlar, çöp kutusu, etiketler ve Chart.js destekli bir dashboard'a kadar tüm akış **ASP.NET Core MVC + Identity** üzerine kurulu. Uygulamadaki her veri veritabanından geliyor, sabit (statik) veri yok.
