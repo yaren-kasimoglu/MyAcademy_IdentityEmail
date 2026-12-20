@@ -140,8 +140,10 @@
             {
                 foreach (var mail in Model)
                 {
-                    // Şimdilik tek alıcı var; CC gelince burası listeye dönüşecek
-                    var receiver = mail.Recipients.FirstOrDefault()?.Receiver;
+                    // İlk "Kime" alıcısını göster, diğerlerini "+2" gibi say
+                    var receiver = mail.Recipients.OrderBy(r => r.Type).FirstOrDefault()?.Receiver;
+                    var otherCount = Math.Max(0, mail.Recipients.Count - 1);
+                    var allEmails = string.Join(", ", mail.Recipients.Select(r => r.Receiver.Email));
                     var receiverEmail = receiver?.Email;
                     var name = receiver == null ? (isDrafts ? "(alıcı yok)" : "Bilinmeyen") : (receiver.Name + " " + receiver.Surname).Trim();
                     if (string.IsNullOrWhiteSpace(name)) name = PersonName(receiverEmail);
@@ -153,7 +155,7 @@
                     <li class="mail-item" data-id="@mail.MessageId" data-read="@(isRead ? "true" : "false")">
                         <label class="mail-select"><input class="form-check-input mail-check" type="checkbox" value="@mail.MessageId" aria-label="Mesajı seç"></label>
                         <span class="mail-avatar @AvatarClass(receiverEmail)">@Initials(name)</span>
-                        <span class="mail-sender" title="@receiverEmail"><span class="text-muted">Kime:</span> @name</span>
+                        <span class="mail-sender" title="@allEmails"><span class="text-muted">Kime:</span> @name@(otherCount > 0 ? $" +{otherCount}" : "")</span>
                         @* Taslağa tıklayınca düzenleme formu, gönderilmiş mesaja tıklayınca detay açılır *@
                         <a href="@(isDrafts? Url.Action("CreateMessage", new { draftId = mail.MessageId }) : Url.Action("MessageDetail", new { id = mail.MessageId }))" class="mail-body">
                             <span class="mail-subject">@mail.Subject</span>

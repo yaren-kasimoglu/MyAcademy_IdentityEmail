@@ -183,12 +183,39 @@
             <!-- Alıcı -->
             <div class="compose-field">
                 <label asp-for="ReceiverEmail">Kime</label>
-                <input asp-for="ReceiverEmail" type="email" required
-                       placeholder="ornek@mail.com"
+                @* multiple: virgülle birden çok e-posta yazılabilir *@
+                <input asp-for="ReceiverEmail" type="email" multiple required
+                       placeholder="ornek@mail.com, diger@mail.com"
                        aria-label="Alıcı e-posta adresi" autofocus>
                 <i class="bi bi-person field-icon"></i>
             </div>
             <span asp-validation-for="ReceiverEmail" class="compose-error"></span>
+
+            <!-- Ekip seçince üyeleri "Kime" alanına ekler (sadece tarayıcıda, JavaScript ile) -->
+            @if (ViewBag.Teams is List<MyAcademy_IdentityEmail.Entities.TeamGroup> teams && teams.Count > 0)
+            {
+                <div class="compose-field">
+                    <label for="teamSelect">Ekip</label>
+                    <select id="teamSelect" aria-label="Ekip seç">
+                        <option value="">Ekip ekle…</option>
+                        @foreach (var team in teams)
+                        {
+                            <option value="@team.MemberEmails">@team.Name</option>
+                        }
+                    </select>
+                    <i class="bi bi-people-fill field-icon"></i>
+                </div>
+            }
+
+            <!-- Bilgi (Cc), isteğe bağlı -->
+            <div class="compose-field">
+                <label asp-for="CcEmails">Cc</label>
+                <input asp-for="CcEmails" type="email" multiple
+                       placeholder="Bilgi verilecek kişiler (isteğe bağlı)"
+                       aria-label="Cc e-posta adresleri">
+                <i class="bi bi-people field-icon"></i>
+            </div>
+            <span asp-validation-for="CcEmails" class="compose-error"></span>
 
             <!-- Konu -->
             <div class="compose-field">
@@ -300,6 +327,21 @@
         window.addEventListener('beforeunload', (e) => {
             if (!submitting && isDirty()) e.preventDefault();
         });
+
+        // Ekip seçilince üyelerin e-postalarını "Kime" alanına ekle (aynı adres iki kez eklenmez)
+        const teamSelect = document.getElementById('teamSelect');
+        if (teamSelect) {
+            teamSelect.addEventListener('change', function () {
+                if (!this.value) return;
+                const toInput = document.getElementById('ReceiverEmail');
+                const current = toInput.value.split(',').map(e => e.trim()).filter(e => e);
+                this.value.split(',').map(e => e.trim()).forEach(function (email) {
+                    if (email && !current.includes(email)) current.push(email);
+                });
+                toInput.value = current.join(', ');
+                this.value = ''; // listeyi tekrar "Ekip ekle…" konumuna getir
+            });
+        }
 
         // Bootstrap tooltip'leri
         if (window.bootstrap?.Tooltip) {

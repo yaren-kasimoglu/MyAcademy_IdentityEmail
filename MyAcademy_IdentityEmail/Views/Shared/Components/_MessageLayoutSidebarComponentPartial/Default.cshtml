@@ -43,7 +43,6 @@
     <nav class="sidebar-nav">
         <div class="sidebar-heading">Ana Menü</div>
         <ul class="sidebar-menu">
-            @* Dashboard, Taslaklar, Yıldızlı, Çöp ve Profil sayfaları sonraki konularda yazılacak; o zamana kadar 404 açılır *@
             <li><a asp-controller="Dashboard" asp-action="Index" class="sidebar-link"><i class="bi bi-grid"></i>Dashboard</a></li>
             <li>
                 <a asp-controller="Message" asp-action="Inbox" class="sidebar-link @Active("Inbox")">
@@ -79,6 +78,7 @@
         <div class="sidebar-heading">Hesap</div>
         <ul class="sidebar-menu">
             <li><a asp-controller="Profile" asp-action="Index" class="sidebar-link"><i class="bi bi-person"></i>Profilim</a></li>
+            <li><a asp-controller="Team" asp-action="Index" class="sidebar-link"><i class="bi bi-people"></i>Ekiplerim</a></li>
         </ul>
 
         <div class="sidebar-heading">Etiketler</div>

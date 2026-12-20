@@ -5,8 +5,9 @@ namespace MyAcademy_IdentityEmail.Models
     public class CreateMessageViewModel
     {
         [Required(ErrorMessage = "Alıcı e-postası zorunludur.")]
-        [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
         public string ReceiverEmail { get; set; } = string.Empty;
+
+        public string? CcEmails { get; set; }
 
         [Required(ErrorMessage = "Konu zorunludur.")]
         [StringLength(200)]

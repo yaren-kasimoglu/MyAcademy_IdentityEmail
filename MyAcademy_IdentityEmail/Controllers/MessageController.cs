@@ -115,7 +115,8 @@ namespace MyAcademy_IdentityEmail.Controllers
             var model = new CreateMessageViewModel
             {
                 DraftId = draft.MessageId,
-                ReceiverEmail = draft.Recipients.FirstOrDefault()?.Receiver.Email ?? "",
+                ReceiverEmail = string.Join(", ", draft.Recipients.Where(r => r.Type == RecipientType.To).Select(r => r.Receiver.Email)),
+                CcEmails = string.Join(", ", draft.Recipients.Where(r => r.Type == RecipientType.Cc).Select(r => r.Receiver.Email)),
                 Subject = draft.Subject,
                 MessageDetail = draft.MessageDetail,
                 CategoryId = draft.CategoryId
@@ -125,6 +126,7 @@ namespace MyAcademy_IdentityEmail.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateMessage(CreateMessageViewModel model, string? submitType)
         {
             await LoadCategoriesAsync();
@@ -132,29 +134,48 @@ namespace MyAcademy_IdentityEmail.Controllers
             var userId = _userManager.GetUserId(User)!;
             bool isDraft = submitType == "draft";
 
-            // Taslakta alanlar boş olabilir, gönderirken hepsi zorunlu
             if (isDraft)
                 ModelState.Clear();
             else if (!ModelState.IsValid)
                 return View(model);
 
-            AppUser? receiver = null;
-            if (!string.IsNullOrWhiteSpace(model.ReceiverEmail))
-            {
-                receiver = await _userManager.FindByEmailAsync(model.ReceiverEmail);
+            var toEmails = ParseEmails(model.ReceiverEmail);
+            // Kime'de olan biri Cc'ye ikinci kez eklenmesin
+            var ccEmails = ParseEmails(model.CcEmails).Except(toEmails).ToList();
 
-                if (receiver == null && !isDraft)
-                {
-                    ModelState.AddModelError(nameof(model.ReceiverEmail), "Bu e-posta ile kayıtlı bir kullanıcı yok.");
-                    return View(model);
-                }
+            if (!isDraft && toEmails.Count == 0)
+            {
+                ModelState.AddModelError(nameof(model.ReceiverEmail), "En az bir alıcı girin.");
+                return View(model);
+            }
+
+            var recipients = new List<MessageRecipient>();
+            var notFound = new List<string>();
+
+            foreach (var email in toEmails)
+            {
+                var user = await _userManager.FindByEmailAsync(email);
+                if (user == null) notFound.Add(email);
+                else recipients.Add(new MessageRecipient { ReceiverId = user.Id, Type = RecipientType.To });
+            }
+
+            foreach (var email in ccEmails)
+            {
+                var user = await _userManager.FindByEmailAsync(email);
+                if (user == null) notFound.Add(email);
+                else recipients.Add(new MessageRecipient { ReceiverId = user.Id, Type = RecipientType.Cc });
+            }
+
+            if (notFound.Count > 0 && !isDraft)
+            {
+                ModelState.AddModelError("", "Bu e-postalarla kayıtlı kullanıcı yok: " + string.Join(", ", notFound));
+                return View(model);
             }
 
             Message? message;
 
             if (model.DraftId.HasValue)
             {
-                // Var olan taslağı güncelle
                 message = await _context.Messages
                     .Include(m => m.Recipients)
                     .FirstOrDefaultAsync(m => m.MessageId == model.DraftId && m.SenderId == userId && m.IsDraft);
@@ -162,11 +183,10 @@ namespace MyAcademy_IdentityEmail.Controllers
                 if (message == null)
                     return NotFound();
 
-                message.Recipients.Clear(); // eski alıcıyı kaldır, aşağıda güncelini ekleyeceğiz
+                message.Recipients.Clear();
             }
             else
             {
-                // Yeni mesaj
                 message = new Message { SenderId = userId };
                 _context.Messages.Add(message);
             }
@@ -177,14 +197,8 @@ namespace MyAcademy_IdentityEmail.Controllers
             message.SendDate = DateTime.Now;
             message.IsDraft = isDraft;
 
-            if (receiver != null)
-            {
-                message.Recipients.Add(new MessageRecipient
-                {
-                    ReceiverId = receiver.Id,
-                    Type = RecipientType.To
-                });
-            }
+            foreach (var recipient in recipients)
+                message.Recipients.Add(recipient);
 
             await _context.SaveChangesAsync();
 
@@ -372,7 +386,20 @@ namespace MyAcademy_IdentityEmail.Controllers
             ViewBag.Categories = await _context.Categories
                 .OrderBy(c => c.CategoryId)
                 .ToListAsync();
+
+            var userId = _userManager.GetUserId(User);
+            ViewBag.Teams = await _context.TeamGroups
+                .Where(t => t.OwnerId == userId)
+                .OrderBy(t => t.Name)
+                .ToListAsync();
         }
+        // "a@x.com, b@y.com; c@z.com" → ["a@x.com", "b@y.com", "c@z.com"]
+        private static List<string> ParseEmails(string? text) =>
+            (text ?? "")
+                .Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(e => e.Trim().ToLowerInvariant())
+                .Distinct()
+                .ToList();
 
     }
 }
