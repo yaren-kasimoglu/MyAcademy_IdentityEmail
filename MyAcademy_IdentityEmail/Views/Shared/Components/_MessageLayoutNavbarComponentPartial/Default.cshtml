@@ -1,4 +1,16 @@
-﻿<header class="app-navbar">
+﻿@model MyAcademy_IdentityEmail.Entities.AppUser
+@{
+    // Navbar'da giriş yapan kullanıcının bilgileri (ViewComponent'ten gelir)
+    var fullName = (Model.Name + " " + Model.Surname).Trim();
+    var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length switch
+    {
+        0 => "?",
+        1 => parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper(),
+        _ => (parts[0][0].ToString() + parts[^1][0]).ToUpper()
+    };
+}
+<header class="app-navbar">
     <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Menüyü aç/kapat">
         <i class="bi bi-layout-sidebar"></i>
     </button>
@@ -21,20 +33,19 @@
 
         <div class="dropdown">
             <button type="button" class="user-toggle dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                <span class="user-avatar">AY</span>
+                <span class="user-avatar">@initials</span>
                 <span class="d-none d-md-block">
-                    <span class="user-name">Ahmet Yılmaz</span>
-                    <span class="user-email">ahmet.yilmaz@ornek.com</span>
+                    <span class="user-name">@fullName</span>
+                    <span class="user-email">@Model.Email</span>
                 </span>
                 <i class="bi bi-chevron-down d-none d-md-inline"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end">
                 <li class="dropdown-header-user">
-                    <span class="user-name">Ahmet Yılmaz</span>
-                    <span class="user-email">ahmet.yilmaz@ornek.com</span>
+                    <span class="user-name">@fullName</span>
+                    <span class="user-email">@Model.Email</span>
                 </li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i>Profilim</a></li>
-                <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i>Ayarlar</a></li>
+                <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index"><i class="bi bi-person"></i>Profilim</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
                     <form asp-controller="Login" asp-action="Logout" method="post">

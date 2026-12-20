@@ -90,5 +90,37 @@ namespace MyAcademy_IdentityEmail.Controllers
 
             return RedirectToAction("Sendbox");
         }
+
+        public async Task<IActionResult> MessageDetail(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            var message = await _context.Messages
+                .Include(m => m.Sender)
+                .Include(m => m.Category)
+                .Include(m => m.Recipients).ThenInclude(r => r.Receiver)
+                .FirstOrDefaultAsync(m => m.MessageId == id);
+
+            if (message == null)
+                return NotFound();
+
+            var isSender = message.SenderId == user!.Id;
+            var myCopy = message.Recipients.FirstOrDefault(r => r.ReceiverId == user.Id);
+
+            // Ne gönderen ne alıcıysa bu mesajı göremez
+            if (!isSender && myCopy == null)
+                return NotFound();
+
+            // Alıcı ilk kez açıyorsa okundu olarak işaretle
+            if (myCopy != null && !myCopy.IsRead)
+            {
+                myCopy.IsRead = true;
+                myCopy.ReadDate = DateTime.Now;
+                await _context.SaveChangesAsync();
+            }
+
+            ViewBag.IsSender = isSender;
+            return View(message);
+        }
     }
 }

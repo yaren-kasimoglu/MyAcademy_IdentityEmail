@@ -55,8 +55,6 @@
         document.getElementById('totalCount').textContent = total;
         document.getElementById('footerTotal').textContent = total;
         document.getElementById('unreadCount').textContent = unread;
-        document.getElementById('sidebarUnreadCount').textContent = unread;
-        document.getElementById('sidebarStarredCount').textContent = starred;
 
         document.querySelector('[data-count="all"]').textContent = total;
         document.querySelector('[data-count="unread"]').textContent = unread;
@@ -154,13 +152,7 @@
 
         // Mesaja tıklandı: demo olarak okundu yapılır.
         // MVC'de bu bağlantı /Mail/Detail/{id} sayfasına gidecek.
-        if (event.target.closest('.mail-body')) {
-            event.preventDefault();
-            mail.dataset.read = 'true';
-            updateCounts();
-            applyFilters();
-        }
-    });
+
 
 
     /* ---------- 6. Okundu / okunmadı işaretle ---------- */
