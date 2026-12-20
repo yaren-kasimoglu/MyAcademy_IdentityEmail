@@ -1,0 +1,144 @@
+﻿@using System.Globalization
+@using MyAcademy_IdentityEmail.Entities
+@model Message
+
+@{
+    ViewData["Title"] = Model.Subject;
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+    bool isSender = ViewBag.IsSender == true;
+
+    var senderName = (Model.Sender.Name + " " + Model.Sender.Surname).Trim();
+    var toList = Model.Recipients.Where(r => r.Type == RecipientType.To).ToList();
+    var ccList = Model.Recipients.Where(r => r.Type == RecipientType.Cc).ToList();
+}
+
+@functions {
+    private static readonly string[] AvatarClasses =
+        { "avatar-sage", "avatar-mist", "avatar-sand", "avatar-peach", "avatar-stone", "avatar-rose" };
+
+    public string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "?";
+        if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+        return (parts[0][0].ToString() + parts[^1][0]).ToUpper();
+    }
+
+    public string AvatarClass(string? email)
+    {
+        var sum = (email ?? "").Sum(c => (int)c);
+        return AvatarClasses[sum % AvatarClasses.Length];
+    }
+
+    // "Ayşe Demir <ayse@ornek.com>" biçiminde kişi listesi
+    public string PeopleText(List<MessageRecipient> list) =>
+        string.Join(", ", list.Select(r => $"{r.Receiver.Name} {r.Receiver.Surname} <{r.Receiver.Email}>"));
+}
+
+<style>
+    .detail-panel {
+        padding: 1.5rem;
+    }
+
+    .detail-head {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        border-bottom: 1px solid rgba(0,0,0,.08);
+        padding-bottom: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+        .detail-head .mail-avatar {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+        }
+
+    .detail-people {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .detail-sender {
+        font-weight: 600;
+    }
+
+    .detail-email {
+        color: #6c757d;
+        font-size: .875rem;
+    }
+
+    .detail-line {
+        font-size: .875rem;
+        color: #495057;
+        margin-top: .25rem;
+        word-break: break-word;
+    }
+
+        .detail-line b {
+            font-weight: 600;
+            color: #212529;
+        }
+
+    .detail-date {
+        color: #6c757d;
+        font-size: .875rem;
+        white-space: nowrap;
+    }
+
+    .detail-body {
+        white-space: pre-wrap;
+        line-height: 1.7;
+        font-size: .975rem;
+    }
+</style>
+
+<main class="inbox-container">
+
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">
+                @Model.Subject
+                @if (Model.Category != null)
+                {
+                    <span class="mail-label">@Model.Category.CategoryName</span>
+                }
+            </h1>
+            <p class="inbox-subtitle">@(isSender ? "Gönderdiğiniz mesaj" : "Gelen mesaj")</p>
+        </div>
+        <a asp-action="@(isSender ? "Sendbox" : "Inbox")" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>@(isSender ? "Gönderilenler" : "Gelen Kutusu")
+        </a>
+    </div>
+
+    <section class="inbox-panel detail-panel">
+
+        <div class="detail-head">
+            <span class="mail-avatar @AvatarClass(Model.Sender.Email)">@Initials(senderName)</span>
+
+            <div class="detail-people">
+                <div>
+                    <span class="detail-sender">@senderName</span>
+                    <span class="detail-email">&lt;@Model.Sender.Email&gt;</span>
+                </div>
+                <div class="detail-line"><b>Kime:</b> @PeopleText(toList)</div>
+                @if (ccList.Any())
+                {
+                    <div class="detail-line"><b>Cc:</b> @PeopleText(ccList)</div>
+                }
+            </div>
+
+            <time class="detail-date" datetime="@Model.SendDate.ToString("s")">
+                @Model.SendDate.ToString("d MMMM yyyy, HH:mm", tr)
+            </time>
+        </div>
+
+        @* Razor @ ile yazılan metni HTML olarak değil düz metin olarak basar (XSS koruması).
+           white-space: pre-wrap sayesinde satır sonları korunur. *@
+        <div class="detail-body">@Model.MessageDetail</div>
+
+    </section>
+</main>
