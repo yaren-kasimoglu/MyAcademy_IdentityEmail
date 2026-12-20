@@ -36,7 +36,13 @@
                 <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i>Profilim</a></li>
                 <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i>Ayarlar</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item item-logout" href="#"><i class="bi bi-box-arrow-right"></i>Çıkış Yap</a></li>
+                <li>
+                    <form asp-controller="Login" asp-action="Logout" method="post">
+                        <button type="submit" class="dropdown-item item-logout">
+                            <i class="bi bi-box-arrow-right"></i>Çıkış Yap
+                        </button>
+                    </form>
+                </li>
             </ul>
         </div>
     </div>

@@ -11,6 +11,11 @@
     Kodu aşağıya gir.
 </p>
 
+@if (TempData["Info"] != null)
+{
+    <div class="alert alert-info">@TempData["Info"]</div>
+}
+
 <form asp-action="ConfirmEmail" method="post" novalidate>
     <!-- E-postayı formla birlikte gizlice geri gönderir: POST hangi kullanıcıyı doğrulayacağını bilsin -->
     <input type="hidden" asp-for="Email" />
@@ -35,7 +40,10 @@
 
 <div class="auth-footer">
     Kod gelmedi mi? Spam klasörünü kontrol et.
-    @* "Tekrar gönder" bağlantısını bir sonraki adımda buraya ekleyeceğiz *@
+    <form asp-action="ResendCode" method="post" style="display:inline">
+        <input type="hidden" name="email" value="@Model.Email" />
+        <button type="submit" class="link-button">Tekrar gönder</button>
+    </form>
 </div>
 
 @section Scripts {
