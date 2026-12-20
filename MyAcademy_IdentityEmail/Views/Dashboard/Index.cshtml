@@ -1,0 +1,174 @@
+﻿@model MyAcademy_IdentityEmail.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+}
+
+<style>
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid rgba(0,0,0,.07);
+        border-radius: 12px;
+        padding: 1rem 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: .9rem;
+        text-decoration: none;
+        color: inherit;
+    }
+
+        .stat-card:hover {
+            border-color: rgba(77,122,91,.4);
+        }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        background: #E3EDE6;
+        color: #4D7A5B;
+        flex-shrink: 0;
+    }
+
+    .stat-value {
+        font-size: 1.4rem;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+
+    .stat-label {
+        font-size: .8rem;
+        color: #6c757d;
+    }
+
+    .chart-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 1rem;
+    }
+
+    .chart-card {
+        background: #fff;
+        border: 1px solid rgba(0,0,0,.07);
+        border-radius: 12px;
+        padding: 1.1rem 1.25rem;
+    }
+
+        .chart-card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0 0 .9rem;
+        }
+
+    .chart-box {
+        position: relative;
+        height: 280px;
+    }
+
+    @@media (max-width: 991.98px) {
+        .chart-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="inbox-container">
+
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">Dashboard</h1>
+            <p class="inbox-subtitle">Hoş geldin, @Model.FullName. Posta kutunun özeti burada.</p>
+        </div>
+    </div>
+
+    @* Sayaç kartları: hepsi veritabanından, controller'da hesaplanıyor *@
+    <div class="stat-grid">
+        <a asp-controller="Message" asp-action="Inbox" class="stat-card">
+            <span class="stat-icon"><i class="bi bi-inbox"></i></span>
+            <span><span class="stat-value d-block">@Model.InboxCount</span><span class="stat-label">Gelen mesaj</span></span>
+        </a>
+        <a asp-controller="Message" asp-action="Inbox" class="stat-card">
+            <span class="stat-icon"><i class="bi bi-envelope"></i></span>
+            <span><span class="stat-value d-block">@Model.UnreadCount</span><span class="stat-label">Okunmamış</span></span>
+        </a>
+        <a asp-controller="Message" asp-action="Sendbox" class="stat-card">
+            <span class="stat-icon"><i class="bi bi-send"></i></span>
+            <span><span class="stat-value d-block">@Model.SentCount</span><span class="stat-label">Gönderilen</span></span>
+        </a>
+        <a asp-controller="Message" asp-action="Drafts" class="stat-card">
+            <span class="stat-icon"><i class="bi bi-file-earmark-text"></i></span>
+            <span><span class="stat-value d-block">@Model.DraftCount</span><span class="stat-label">Taslak</span></span>
+        </a>
+        <a asp-controller="Message" asp-action="Starred" class="stat-card">
+            <span class="stat-icon"><i class="bi bi-star"></i></span>
+            <span><span class="stat-value d-block">@Model.StarredCount</span><span class="stat-label">Yıldızlı</span></span>
+        </a>
+        <a asp-controller="Message" asp-action="Trash" class="stat-card">
+            <span class="stat-icon"><i class="bi bi-trash3"></i></span>
+            <span><span class="stat-value d-block">@Model.TrashCount</span><span class="stat-label">Çöp kutusu</span></span>
+        </a>
+    </div>
+
+    <div class="chart-grid">
+        <div class="chart-card">
+            <h2>Son 7 gün</h2>
+            <div class="chart-box"><canvas id="weekChart" aria-label="Son 7 günde gelen ve gönderilen mesaj sayıları"></canvas></div>
+        </div>
+        <div class="chart-card">
+            <h2>Etiketlere göre gelen mesajlar</h2>
+            <div class="chart-box"><canvas id="labelChart" aria-label="Etiketlere göre gelen mesaj dağılımı"></canvas></div>
+        </div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    // C# listelerini JavaScript dizisine çeviriyoruz. Json.Serialize metinleri güvenli şekilde kaçışlar.
+    const dayLabels     = @Json.Serialize(Model.DayLabels);
+    const receivedData  = @Json.Serialize(Model.ReceivedPerDay);
+    const sentData      = @Json.Serialize(Model.SentPerDay);
+    const categoryNames = @Json.Serialize(Model.CategoryNames);
+    const categoryData  = @Json.Serialize(Model.CategoryCounts);
+
+    new Chart(document.getElementById('weekChart'), {
+        type: 'bar',
+        data: {
+            labels: dayLabels,
+            datasets: [
+                { label: 'Gelen', data: receivedData, backgroundColor: '#4D7A5B', borderRadius: 6 },
+                { label: 'Gönderilen', data: sentData, backgroundColor: '#D9A47E', borderRadius: 6 }
+            ]
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    new Chart(document.getElementById('labelChart'), {
+        type: 'doughnut',
+        data: {
+            labels: categoryNames,
+            datasets: [{
+                data: categoryData,
+                backgroundColor: ['#4D7A5B', '#D9A47E', '#7A9CC6', '#C96B6B', '#C9B458', '#9A8FC0', '#B0A99F']
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>
