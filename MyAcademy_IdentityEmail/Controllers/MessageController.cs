@@ -216,7 +216,7 @@ namespace MyAcademy_IdentityEmail.Controllers
 
             // Ne gönderen ne alıcıysa bu mesajı göremez
             if (!isSender && myCopy == null)
-                return NotFound();
+                return Forbid();
 
             // Alıcı ilk kez açıyorsa okundu olarak işaretle
             if (myCopy != null && !myCopy.IsRead)
